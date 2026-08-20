@@ -1,4 +1,5 @@
-function tambah(a, b){
-    return a + b;
+function sapa(nama) {
+  return "Halo, " + nama + "!";
 }
-conssole.log(tambah(5, 11));
+
+console.log(sapa("Hilmi"));
