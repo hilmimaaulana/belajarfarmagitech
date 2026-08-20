@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Demo Integrasi API - Farmagitech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, sans-serif;
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #f5f5f0;
+    color: #2c2c2a;
+  }
+  h1 { font-size: 22px; font-weight: 600; }
+  .section {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .section h2 { font-size: 16px; margin-top: 0; }
+  .code-note {
+    background: #2c2c2a;
+    color: #9fe1cb;
+    font-family: monospace;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+  button {
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    background: #378ADD;
+    margin-right: 8px;
+    margin-bottom: 8px;
+  }
+  button:hover { background: #185FA5; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  .loading { color: #BA7517; font-weight: 600; }
+  .error { color: #A32D2D; font-weight: 600; background: #FCEBEB; padding: 10px; border-radius: 6px; }
+  .success { color: #3B6D11; font-weight: 600; background: #EAF3DE; padding: 10px; border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status-200 { background: #EAF3DE; color: #27500A; }
+  .status-201 { background: #EAF3DE; color: #27500A; }
+  .status-error { background: #FCEBEB; color: #791F1F; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <h1>Demo Integrasi API — Konsep GET, POST, PUT, DELETE</h1>
+  <p style="font-size:14px; color:#666">Demo ini pakai API publik gratis (JSONPlaceholder) khusus untuk latihan. Data POST/PUT/DELETE tidak benar-benar tersimpan di server (memang sengaja untuk latihan), tapi request & response-nya nyata.</p>
+
+  <div class="section">
+    <h2>1. GET — Mengambil Data</h2>
+    <button @click="ambilData" :disabled="loading">Ambil Data User</button>
+
+    <p v-if="loading" class="loading">⏳ Sedang mengambil data...</p>
+    <p v-if="errorMsg" class="error">✗ {{ errorMsg }}</p>
+
+    <table v-if="daftarUser.length > 0">
+      <thead><tr><th>Nama</th><th>Email</th></tr></thead>
+      <tbody>
+        <tr v-for="user in daftarUser" :key="user.id">
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="code-note">async function ambilData() {
+  loading.value = true;
+  try {
+    const response = await fetch('https://jsonplaceholder.typicode.com/users');
+    daftarUser.value = await response.json();
+  } catch (error) {
+    errorMsg.value = 'Gagal mengambil data';
+  } finally {
+    loading.value = false;
+  }
+}</div>
+  </div>
+
+  <div class="section">
+    <h2>2. POST — Mengirim Data Baru</h2>
+    <button @click="kirimData" :disabled="loadingPost">Kirim Data Obat Baru</button>
+    <p v-if="loadingPost" class="loading">⏳ Sedang mengirim...</p>
+    <p v-if="hasilPost" class="success">
+      ✓ Berhasil! Server merespons status <span class="status-badge status-201">{{ hasilPost.status }}</span><br>
+      Data yang tersimpan (dummy): {{ JSON.stringify(hasilPost.data) }}
+    </p>
+
+    <div class="code-note">async function kirimData() {
+  const response = await fetch(URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nama: 'Paracetamol', stok: 10 })
+  });
+  const hasil = await response.json();
+}</div>
+  </div>
+
+  <div class="section">
+    <h2>3. DELETE — Menghapus Data</h2>
+    <button @click="hapusData" :disabled="loadingDelete">Hapus User id=1</button>
+    <p v-if="loadingDelete" class="loading">⏳ Sedang menghapus...</p>
+    <p v-if="hasilDelete" class="success">
+      ✓ Server merespons status <span class="status-badge status-200">{{ hasilDelete }}</span> — artinya berhasil dihapus (di server sungguhan)
+    </p>
+
+    <div class="code-note">async function hapusData() {
+  const response = await fetch(URL + '/1', { method: 'DELETE' });
+  console.log(response.status); // 200 = berhasil
+}</div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref } = Vue;
+
+createApp({
+  setup() {
+    const daftarUser = ref([]);
+    const loading = ref(false);
+    const errorMsg = ref('');
+
+    const loadingPost = ref(false);
+    const hasilPost = ref(null);
+
+    const loadingDelete = ref(false);
+    const hasilDelete = ref(null);
+
+    async function ambilData() {
+      loading.value = true;
+      errorMsg.value = '';
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/users');
+        if (!response.ok) throw new Error('Server merespons error: ' + response.status);
+        daftarUser.value = await response.json();
+      } catch (error) {
+        errorMsg.value = 'Gagal mengambil data: ' + error.message;
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    async function kirimData() {
+      loadingPost.value = true;
+      hasilPost.value = null;
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama: 'Paracetamol', stok: 10 })
+        });
+        const data = await response.json();
+        hasilPost.value = { status: response.status, data };
+      } catch (error) {
+        errorMsg.value = 'Gagal mengirim data';
+      } finally {
+        loadingPost.value = false;
+      }
+    }
+
+    async function hapusData() {
+      loadingDelete.value = true;
+      hasilDelete.value = null;
+      try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/users/1', {
+          method: 'DELETE'
+        });
+        hasilDelete.value = response.status;
+      } catch (error) {
+        errorMsg.value = 'Gagal menghapus data';
+      } finally {
+        loadingDelete.value = false;
+      }
+    }
+
+    return { daftarUser, loading, errorMsg, ambilData, loadingPost, hasilPost, kirimData, loadingDelete, hasilDelete, hapusData };
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>

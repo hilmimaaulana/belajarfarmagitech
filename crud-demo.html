@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Demo CRUD Lengkap - Farmagitech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, sans-serif;
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #f5f5f0;
+    color: #2c2c2a;
+  }
+  h1 { font-size: 22px; font-weight: 600; }
+  .section {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .form-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  input {
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    flex: 1;
+    min-width: 120px;
+  }
+  button {
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    background: #D85A30;
+  }
+  button:hover { background: #993C1D; }
+  button.edit { background: #BA7517; }
+  button.edit:hover { background: #854F0B; }
+  button.hapus { background: #A32D2D; }
+  button.hapus:hover { background: #791F1F; }
+  button.batal { background: #888780; }
+  button.batal:hover { background: #5F5E5A; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eee; }
+  .habis { color: #A32D2D; font-weight: 600; }
+  .tersedia { color: #3B6D11; font-weight: 600; }
+  .mode-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .mode-tambah { background: #E1F5EE; color: #085041; }
+  .mode-edit { background: #FAEEDA; color: #633806; }
+  .row-editing { background: #FAEEDA; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <h1>Demo CRUD — Data Obat Farmagitech</h1>
+
+  <div class="section">
+    <span class="mode-badge" :class="editMode ? 'mode-edit' : 'mode-tambah'">
+      {{ editMode ? '✏️ Mode: Sedang Edit Obat "' + form.nama + '"' : '➕ Mode: Tambah Obat Baru' }}
+    </span>
+
+    <div class="form-row">
+      <input v-model="form.nama" placeholder="Nama obat">
+      <input v-model.number="form.stok" type="number" placeholder="Stok">
+      <button @click="simpanData">{{ editMode ? 'Update' : 'Tambah' }}</button>
+      <button class="batal" v-if="editMode" @click="batalEdit">Batal</button>
+    </div>
+
+    <table>
+      <thead><tr><th>Nama</th><th>Stok</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        <tr v-for="obat in daftarObat" :key="obat.id" :class="{ 'row-editing': form.id === obat.id && editMode }">
+          <td>{{ obat.nama }}</td>
+          <td>{{ obat.stok }}</td>
+          <td>
+            <span :class="obat.stok > 0 ? 'tersedia' : 'habis'">
+              {{ obat.stok > 0 ? 'Tersedia' : 'Habis' }}
+            </span>
+          </td>
+          <td>
+            <button class="edit" @click="editData(obat)">Edit</button>
+            <button class="hapus" @click="hapusObat(obat.id)">Hapus</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive } = Vue;
+
+createApp({
+  setup() {
+    const daftarObat = ref([
+      { id: 1, nama: 'Paracetamol', stok: 10 },
+      { id: 2, nama: 'Amoxicillin', stok: 0 },
+      { id: 3, nama: 'Vitamin C', stok: 25 },
+    ]);
+
+    const editMode = ref(false);
+    const form = reactive({ id: null, nama: '', stok: null });
+
+    function simpanData() {
+      if (!form.nama) return;
+
+      if (editMode.value) {
+        // UPDATE: cari index data yang sedang diedit, timpa datanya
+        const index = daftarObat.value.findIndex(o => o.id === form.id);
+        daftarObat.value[index] = { id: form.id, nama: form.nama, stok: form.stok || 0 };
+      } else {
+        // CREATE: tambah data baru ke array
+        daftarObat.value.push({ id: Date.now(), nama: form.nama, stok: form.stok || 0 });
+      }
+      resetForm();
+    }
+
+    function editData(obat) {
+      // salin data yang mau diedit ke form, nyalakan mode edit
+      form.id = obat.id;
+      form.nama = obat.nama;
+      form.stok = obat.stok;
+      editMode.value = true;
+    }
+
+    function batalEdit() {
+      resetForm();
+    }
+
+    function hapusObat(id) {
+      daftarObat.value = daftarObat.value.filter(o => o.id !== id);
+      if (form.id === id) resetForm();
+    }
+
+    function resetForm() {
+      form.id = null;
+      form.nama = '';
+      form.stok = null;
+      editMode.value = false;
+    }
+
+    return { daftarObat, editMode, form, simpanData, editData, batalEdit, hapusObat };
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>

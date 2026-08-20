@@ -1,5 +1,10 @@
-function sapa(nama) {
-  return "Halo, " + nama + "!";
+function cekStatusObat(nama, stok) {
+  if (stok === 0) {
+    return `${nama} habis`;
+  } else {
+    return `${nama} tersedia`; 
+  }
 }
 
-console.log(sapa("Hilmi"));
+console.log(cekStatusObat("Paracetamol", 10));
+console.log(cekStatusObat("Amoxicillin", 0));

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Demo Form & Validasi - Farmagitech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, sans-serif;
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #f5f5f0;
+    color: #2c2c2a;
+  }
+  h1 { font-size: 22px; font-weight: 600; }
+  .section {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #555; }
+  input {
+    width: 100%;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  input.input-error { border-color: #A32D2D; background: #FCEBEB; }
+  .error-text { color: #A32D2D; font-size: 12px; margin-top: 4px; }
+  button {
+    font-size: 14px;
+    padding: 9px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    background: #D85A30;
+  }
+  button:hover { background: #993C1D; }
+  .success-box { color: #27500A; font-weight: 600; background: #EAF3DE; padding: 10px; border-radius: 6px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <h1>Demo Form &amp; Validasi — Tambah Data Obat</h1>
+
+  <div class="section">
+    <div class="field">
+      <label>Nama Obat</label>
+      <input v-model="form.nama" :class="{ 'input-error': errors.nama }" placeholder="Contoh: Paracetamol">
+      <div v-if="errors.nama" class="error-text">{{ errors.nama }}</div>
+    </div>
+
+    <div class="field">
+      <label>Stok</label>
+      <input v-model="form.stok" type="number" :class="{ 'input-error': errors.stok }" placeholder="Contoh: 10">
+      <div v-if="errors.stok" class="error-text">{{ errors.stok }}</div>
+    </div>
+
+    <div class="field">
+      <label>Kode Obat (BPOM)</label>
+      <input v-model="form.kode" :class="{ 'input-error': errors.kode }" placeholder="Contoh: BPOM123456">
+      <div v-if="errors.kode" class="error-text">{{ errors.kode }}</div>
+    </div>
+
+    <button @click="submitForm">Simpan Data Obat</button>
+
+    <div v-if="pesanSukses" class="success-box">✓ {{ pesanSukses }}</div>
+  </div>
+
+  <div class="section" v-if="daftarObat.length > 0">
+    <h2 style="font-size:16px; margin-top:0">Data Tersimpan</h2>
+    <table>
+      <thead><tr><th>Nama</th><th>Stok</th><th>Kode</th></tr></thead>
+      <tbody>
+        <tr v-for="obat in daftarObat" :key="obat.id">
+          <td>{{ obat.nama }}</td>
+          <td>{{ obat.stok }}</td>
+          <td>{{ obat.kode }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive } = Vue;
+
+createApp({
+  setup() {
+    const form = reactive({ nama: '', stok: '', kode: '' });
+    const errors = reactive({ nama: '', stok: '', kode: '' });
+    const pesanSukses = ref('');
+    const daftarObat = ref([]);
+
+    function validasiForm() {
+      // reset semua error dulu setiap kali validasi dijalankan ulang
+      errors.nama = '';
+      errors.stok = '';
+      errors.kode = '';
+      let valid = true;
+
+      if (!form.nama.trim()) {
+        errors.nama = 'Nama obat wajib diisi';
+        valid = false;
+      }
+
+      if (form.stok === '' || form.stok === null) {
+        errors.stok = 'Stok wajib diisi';
+        valid = false;
+      } else if (Number(form.stok) < 0) {
+        errors.stok = 'Stok tidak boleh angka negatif';
+        valid = false;
+      }
+
+      if (!form.kode.trim()) {
+        errors.kode = 'Kode BPOM wajib diisi';
+        valid = false;
+      } else if (form.kode.trim().length < 6) {
+        errors.kode = 'Kode BPOM minimal 6 karakter';
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    function submitForm() {
+      pesanSukses.value = '';
+
+      if (!validasiForm()) {
+        return; // STOP di sini kalau ada error, jangan lanjut simpan
+      }
+
+      daftarObat.value.push({
+        id: Date.now(),
+        nama: form.nama,
+        stok: form.stok,
+        kode: form.kode
+      });
+
+      pesanSukses.value = 'Data obat berhasil disimpan!';
+      form.nama = '';
+      form.stok = '';
+      form.kode = '';
+    }
+
+    return { form, errors, pesanSukses, daftarObat, submitForm };
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
